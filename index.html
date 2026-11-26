@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Emma, assistante téléphonique</title>
+<meta name="description" content="Essayez Emma, l'assistante téléphonique qui répond quand votre équipe ne peut pas décrocher.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F766E'/%3E%3Cpath d='M11 9h10v2.6h-7.2v3.1h6.6v2.6h-6.6v3.1H21V23H11z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --encre: #0B1324; --texte: #1F2937; --doux: #5B6475; --pale: #8A93A3;
+  --fond: #F6F7F9; --carte: #FFFFFF; --ligne: #E4E7ED; --champ: #FFFFFF;
+  --accent: #0F766E; --accent-fonce: #0B5E58; --accent-pale: #E7F3F1; --danger: #B42318;
+  --ombre: 0 1px 2px rgba(11,19,36,.04), 0 8px 24px rgba(11,19,36,.06);
+  --rayon: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --encre: #F2F4F7; --texte: #D9DDE4; --doux: #A3ABB8; --pale: #7D8796;
+    --fond: #0D1117; --carte: #151B24; --ligne: #263041; --champ: #0F141C;
+    --accent: #2BB3A3; --accent-fonce: #5CCABD; --accent-pale: #12302D; --danger: #F97066;
+    --ombre: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"] {
+  --encre: #F2F4F7; --texte: #D9DDE4; --doux: #A3ABB8; --pale: #7D8796;
+  --fond: #0D1117; --carte: #151B24; --ligne: #263041; --champ: #0F141C;
+  --accent: #2BB3A3; --accent-fonce: #5CCABD; --accent-pale: #12302D; --danger: #F97066;
+  --ombre: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fond); color: var(--texte);
+  font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+a { color: var(--accent); }
+
+/* En-tête */
+header { padding: 22px 0; display: flex; align-items: center; gap: 10px; }
+.logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+.marque { font-weight: 700; color: var(--encre); font-size: 18px; letter-spacing: -.01em; }
+.marque span { font-weight: 500; color: var(--doux); font-size: 14px; margin-left: 6px; }
+
+/* Héros */
+.heros { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 28px 0 56px; }
+h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.08; letter-spacing: -.025em; color: var(--encre); margin: 0 0 18px; font-weight: 700; }
+.chapo { font-size: 18px; color: var(--doux); margin: 0 0 22px; max-width: 520px; }
+.chapo strong { color: var(--texte); font-weight: 600; }
+.pistes { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.pistes li { font-size: 14px; background: var(--carte); border: 1px solid var(--ligne); border-radius: 999px; padding: 6px 12px; color: var(--texte); }
+.pistes-titre { font-size: 13px; color: var(--pale); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0 0 10px; }
+
+/* Carte d'appel */
+.appel { background: var(--carte); border: 1px solid var(--ligne); border-radius: 24px; box-shadow: var(--ombre); padding: 36px 28px 28px; text-align: center; }
+.anneau { --volume: 0; position: relative; width: 168px; height: 168px; margin: 0 auto 22px; display: grid; place-items: center; }
+.anneau::before, .anneau::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); opacity: 0; transition: transform .12s linear, opacity .3s; }
+body[data-appel="direct"] .anneau::before { opacity: .14; transform: scale(calc(1 + var(--volume) * .22)); }
+body[data-appel="direct"] .anneau::after { opacity: .08; transform: scale(calc(1.12 + var(--volume) * .38)); }
+body[data-appel="connexion"] .anneau::before { opacity: .12; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.bouton-appel {
+  position: relative; z-index: 1; width: 132px; height: 132px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--accent); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(15,118,110,.35);
+  transition: background .2s, transform .15s;
+}
+.bouton-appel:hover { background: var(--accent-fonce); }
+.bouton-appel:active { transform: scale(.97); }
+.bouton-appel:focus-visible { outline: 3px solid var(--accent-pale); outline-offset: 4px; }
+body[data-appel="direct"] .bouton-appel { background: #D92D20; box-shadow: 0 10px 30px rgba(217,45,32,.35); }
+.bouton-appel svg { width: 46px; height: 46px; }
+.icone-raccrocher { display: none; }
+body[data-appel="direct"] .icone-micro { display: none; }
+body[data-appel="direct"] .icone-raccrocher { display: block; }
+.appel-libelle { font-weight: 600; font-size: 18px; color: var(--encre); margin: 0 0 4px; }
+.appel-chrono { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; min-height: 1.6em; margin: 0; }
+.appel-etat { color: var(--doux); font-size: 15px; min-height: 3.2em; margin: 6px auto 0; max-width: 340px; }
+.appel-note { font-size: 12.5px; color: var(--pale); margin: 18px 0 0; border-top: 1px solid var(--ligne); padding-top: 14px; }
+
+/* Sections */
+section { padding: 56px 0; border-top: 1px solid var(--ligne); }
+h2 { font-size: clamp(24px, 3.4vw, 32px); letter-spacing: -.02em; line-height: 1.2; color: var(--encre); margin: 0 0 10px; }
+.intro { color: var(--doux); margin: 0 0 28px; max-width: 640px; }
+.grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 22px; }
+.carte h3 { margin: 12px 0 6px; font-size: 17px; color: var(--encre); }
+.carte p { margin: 0; color: var(--doux); font-size: 15px; }
+.pastille { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-pale); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+.pastille svg { width: 20px; height: 20px; }
+.preuve { margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; background: var(--encre); color: #fff; border-radius: var(--rayon); padding: 26px 28px; }
+:root[data-theme="dark"] .preuve { background: var(--accent-pale); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .preuve { background: var(--accent-pale); } }
+.preuve-chiffre { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.preuve p { margin: 0; color: rgba(255,255,255,.82); }
+.preuve strong { color: #fff; }
+.etapes { counter-reset: e; }
+.etapes .carte { position: relative; }
+.etapes .pastille::before { counter-increment: e; content: counter(e); }
+
+/* Formulaire */
+form { display: grid; gap: 16px; }
+fieldset { margin: 0; border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--carte); padding: 24px 24px 8px; min-width: 0; }
+legend { padding: 0 8px; margin-left: -8px; font-weight: 700; font-size: 17px; color: var(--encre); }
+.legende-note { margin: 4px 0 14px; color: var(--doux); font-size: 14.5px; }
+.q { margin: 0 0 18px; }
+.q > label, .q > .q-titre { display: block; font-weight: 500; color: var(--texte); margin: 0 0 6px; font-size: 15px; }
+.aide { display: block; font-size: 13.5px; color: var(--pale); margin: -2px 0 8px; font-weight: 400; }
+.requis::after { content: " *"; color: var(--accent); }
+input[type=text], input[type=email], input[type=tel], input[type=date], textarea, select {
+  width: 100%; font: inherit; font-size: 16px; color: var(--encre); background: var(--champ);
+  border: 1px solid var(--ligne); border-radius: 10px; padding: 11px 13px; transition: border-color .15s, box-shadow .15s;
+}
+textarea { min-height: 92px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-pale); }
+input:disabled { opacity: .5; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--ligne); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-size: 15px; background: var(--champ); }
+.choix label:has(input:checked) { border-color: var(--accent); background: var(--accent-pale); }
+.choix input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+.autre { margin-top: 8px; }
+.fichier { position: relative; display: flex; align-items: center; gap: 14px; border: 1.5px dashed var(--ligne); border-radius: 12px; padding: 14px; background: var(--champ); }
+.fichier.rempli { border-style: solid; border-color: var(--accent); background: var(--accent-pale); }
+.fichier label { flex: none; cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--accent); border: 1px solid var(--accent); border-radius: 9px; padding: 8px 12px; background: var(--carte); }
+.fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fichier-nom { font-size: 14px; color: var(--doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.consentement { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.consentement input { accent-color: var(--accent); width: 18px; height: 18px; margin-top: 3px; flex: none; }
+.piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.envoi-zone { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 0 0; }
+.bouton { font: inherit; font-weight: 600; font-size: 16px; color: #fff; background: var(--accent); border: 0; border-radius: 12px; padding: 15px 26px; cursor: pointer; transition: background .2s; }
+.bouton:hover { background: var(--accent-fonce); }
+.bouton:disabled { opacity: .6; cursor: wait; }
+.form-erreur { color: var(--danger); font-weight: 500; min-height: 1.5em; margin: 0; }
+.petit { font-size: 13px; color: var(--pale); margin: 0; }
+.merci { background: var(--carte); border: 1px solid var(--accent); border-radius: var(--rayon); padding: 32px; text-align: center; }
+.merci h3 { color: var(--encre); font-size: 22px; margin: 12px 0 8px; }
+.merci p { color: var(--doux); margin: 0 auto; max-width: 520px; }
+.merci .pastille { margin: 0 auto; width: 52px; height: 52px; border-radius: 50%; }
+
+footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--pale); font-size: 13.5px; }
+
+@media (max-width: 860px) {
+  .heros { grid-template-columns: 1fr; gap: 28px; padding-top: 8px; }
+  .grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .page { padding: 0 16px; }
+  .duo { grid-template-columns: 1fr; }
+  fieldset { padding: 20px 16px 6px; }
+  .preuve { grid-template-columns: 1fr; gap: 10px; padding: 22px; }
+  .appel { padding: 28px 18px 22px; }
+  section { padding: 44px 0; }
+}
+</style>
+</head>
+<body data-appel="repos">
+<div class="page">
+
+<header>
+  <div class="logo" aria-hidden="true">E</div>
+  <div class="marque">Emma <span>assistante téléphonique</span></div>
+</header>
+
+<main>
+<div class="heros">
+  <div>
+    <h1>Plus aucun appel ne sonne dans le vide.</h1>
+    <p class="chapo">Emma décroche quand votre équipe ne peut pas, prend la demande sans rien oublier et vous l'envoie aussitôt. <strong>Essayez-la maintenant</strong> : elle joue l'assistante d'un garage, vous jouez le client.</p>
+    <p class="pistes-titre">Idées pour l'essai</p>
+    <ul class="pistes">
+      <li>« Je voudrais un rendez-vous pour une révision »</li>
+      <li>« Ma voiture fait un bruit bizarre »</li>
+      <li>« J'ai eu un accrochage »</li>
+      <li>« Combien coûte un pneu ? »</li>
+    </ul>
+  </div>
+
+  <div class="appel" aria-live="polite">
+    <div class="anneau" id="appel-anneau">
+      <button class="bouton-appel" id="appel-bouton" type="button" aria-pressed="false" aria-label="Parler à Emma">
+        <svg class="icone-micro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>
+        <svg class="icone-raccrocher" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-3.1 0-6.1.9-8.7 2.6-.8.5-1 1.6-.5 2.4l1.3 1.9c.4.6 1.2.9 1.9.6l2.6-1c.6-.2 1-.8 1-1.4v-1.9c.8-.2 1.6-.3 2.4-.3s1.6.1 2.4.3v1.9c0 .6.4 1.2 1 1.4l2.6 1c.7.3 1.5 0 1.9-.6l1.3-1.9c.5-.8.3-1.9-.5-2.4C18.1 9.9 15.1 9 12 9z"/></svg>
+      </button>
+    </div>
+    <p class="appel-libelle" id="appel-libelle">Parler à Emma</p>
+    <p class="appel-chrono" id="appel-chrono"></p>
+    <p class="appel-etat" id="appel-etat"></p>
+    <p class="appel-note">Démonstration de 3 minutes maximum, directement dans votre navigateur. L'appel est enregistré pour améliorer le service : inutile de donner de vraies informations personnelles.</p>
+  </div>
+</div>
+
+<section>
+  <h2>Ce qu'Emma fait pour vous</h2>
+  <p class="intro">Emma s'installe sur votre numéro actuel. Vos clients appellent comme d'habitude : quand personne ne peut décrocher, c'est elle qui répond.</p>
+  <div class="grille">
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <h3>Elle décroche 24 h/24</h3>
+      <p>Pendant les rushs, la pause de midi, le soir et le week-end. Plus aucun client ne tombe sur un répondeur.</p>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+      <h3>Elle note tout, sans erreur</h3>
+      <p>Nom, numéro, véhicule, demande, urgence. Elle relit les numéros et les plaques pour confirmation.</p>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+      <h3>Elle vous envoie une fiche</h3>
+      <p>Par e-mail, SMS ou WhatsApp, à l'instant. Vous rappelez le client en sachant déjà tout.</p>
+    </div>
+  </div>
+  <div class="preuve">
+    <div class="preuve-chiffre">≈ 200</div>
+    <p>appels restaient sans réponse chaque mois dans un magasin de pièces auto de deux sites. <strong>Depuis Emma, plus aucun ne sonne dans le vide.</strong></p>
+  </div>
+</section>
+
+<section>
+  <h2>Comment ça se passe</h2>
+  <p class="intro">Pas de rendez-vous à caler, pas d'aller-retour : tout part du formulaire ci-dessous.</p>
+  <div class="grille etapes">
+    <div class="carte"><div class="pastille"></div><h3>Vous remplissez le formulaire</h3><p>Environ 15 minutes, avec deux documents pour votre numéro de téléphone.</p></div>
+    <div class="carte"><div class="pastille"></div><h3>Nous préparons votre Emma</h3><p>Sous 5 jours ouvrés, vous recevez un enregistrement d'Emma qui répond au nom de votre entreprise, à valider.</p></div>
+    <div class="carte"><div class="pastille"></div><h3>Vous activez le renvoi</h3><p>Avec notre guide pas à pas. Emma répond dès le jour même.</p></div>
+  </div>
+</section>
+
+<section id="lancer">
+  <h2>Adapter Emma à votre entreprise</h2>
+  <p class="intro">Ce formulaire nous donne tout ce qu'il faut pour préparer votre Emma, sans vous déranger à nouveau. Si une question ne vous concerne pas, écrivez « sans objet ».</p>
+
+  <form id="formulaire" novalidate>
+    <div class="piege" aria-hidden="true"><label>Site web <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset data-section="1. Votre entreprise">
+      <legend>1. Votre entreprise</legend>
+      <div class="q" data-question="Nom exact de l'entreprise">
+        <label class="requis" for="q-entreprise">Nom exact de l'entreprise</label>
+        <span class="aide">Tel qu'inscrit au registre du commerce.</span>
+        <input type="text" id="q-entreprise" required autocomplete="organization">
+      </div>
+      <div class="q" data-question="Numéro IDE (Suisse) ou SIREN (France)">
+        <label class="requis" for="q-ide">Numéro IDE (Suisse) ou SIREN (France)</label>
+        <input type="text" id="q-ide" required placeholder="CHE-123.456.789 ou 123 456 789">
+      </div>
+      <div class="q" data-question="Adresse du siège">
+        <label class="requis" for="q-adresse">Adresse du siège</label>
+        <input type="text" id="q-adresse" required autocomplete="street-address">
+      </div>
+      <div class="q" data-question="Activité en une phrase">
+        <label class="requis" for="q-activite">Votre activité en une phrase</label>
+        <input type="text" id="q-activite" required placeholder="ex. magasin de pièces auto, carrosserie, garage">
+      </div>
+      <div class="q" data-question="Plusieurs sites ?">
+        <label for="q-sites">Avez-vous plusieurs sites ?</label>
+        <span class="aide">Si oui, l'adresse de chacun, et comment savoir pendant l'appel lequel est concerné.</span>
+        <textarea id="q-sites"></textarea>
+      </div>
+      <div class="q" data-question="Personne de contact">
+        <span class="q-titre requis">Personne de contact</span>
+        <div class="duo">
+          <input type="text" id="q-contact-nom" required placeholder="Nom et prénom" autocomplete="name" aria-label="Nom et prénom">
+          <input type="text" id="q-contact-fonction" placeholder="Fonction" autocomplete="organization-title" aria-label="Fonction">
+          <input type="email" id="q-contact-email" required placeholder="E-mail" autocomplete="email" aria-label="E-mail">
+          <input type="tel" id="q-contact-tel" required placeholder="Téléphone" autocomplete="tel" aria-label="Téléphone">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset data-section="2. Documents">
+      <legend>2. Documents</legend>
+      <p class="legende-note">Les opérateurs exigent ces documents pour attribuer un numéro de téléphone à votre nom. PDF ou photo, 10 Mo maximum.</p>
+      <div class="q">
+        <span class="q-titre requis">Extrait du registre du commerce (Suisse) ou Kbis (France), de moins de 3 mois</span>
+        <div class="fichier">
+          <label for="q-doc-registre">Choisir un fichier</label>
+          <input type="file" id="q-doc-registre" name="doc_registre" data-nom="Extrait du registre" data-prefixe="extrait-registre" accept="application/pdf,image/*" data-requis>
+          <span class="fichier-nom">Aucun fichier choisi</span>
+        </div>
+      </div>
+      <div class="q">
+        <span class="q-titre requis">Justificatif d'adresse de l'entreprise, de moins de 3 mois</span>
+        <span class="aide">Facture d'électricité, de téléphone ou bail.</span>
+        <div class="fichier">
+          <label for="q-doc-adresse">Choisir un fichier</label>
+          <input type="file" id="q-doc-adresse" name="doc_adresse" data-nom="Justificatif d'adresse" data-prefixe="justificatif-adresse" accept="application/pdf,image/*" data-requis>
+          <span class="fichier-nom">Aucun fichier choisi</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset data-section="3. Votre téléphone aujourd'hui">
+      <legend>3. Votre téléphone aujourd'hui</legend>
+      <div class="q" data-question="Numéros sur lesquels les clients appellent">
+        <label class="requis" for="q-numeros">Numéro(s) de téléphone sur lesquels vos clients appellent</label>
+        <input type="text" id="q-numeros" required>
+      </div>
+      <div class="q" data-question="Installation téléphonique">
+        <label class="requis" for="q-operateur">Votre installation téléphonique</label>
+        <select id="q-operateur" required>
+          <option value="">Choisir…</option>
+          <option>Swisscom</option><option>Sunrise</option><option>Salt</option>
+          <option>Orange</option><option>SFR</option><option>Bouygues</option><option>Free</option>
+          <option>Aircall</option><option>Standard d'entreprise</option><option>Téléphone mobile</option>
+          <option>Je ne sais pas</option>
+        </select>
+      </div>
+      <div class="q" data-question="Qui s'occupe de la téléphonie">
+        <label for="q-telephonie">Qui s'occupe de votre téléphonie ?</label>
+        <span class="aide">Vous, un informaticien, l'opérateur… C'est la personne qui activera le renvoi vers Emma, avec notre guide.</span>
+        <input type="text" id="q-telephonie">
+      </div>
+      <div class="q" data-question="Quand Emma doit répondre">
+        <span class="q-titre requis">Quand Emma doit-elle répondre ?</span>
+        <div class="choix">
+          <label><input type="radio" name="quand" value="Quand personne ne décroche" required> Quand personne ne décroche</label>
+          <label><input type="radio" name="quand" value="En dehors des horaires d'ouverture"> En dehors des horaires</label>
+          <label><input type="radio" name="quand" value="Les deux"> Les deux</label>
+          <label><input type="radio" name="quand" value="À chaque appel"> À chaque appel</label>
+        </div>
+      </div>
+      <div class="q" data-question="Horaires d'ouverture">
+        <label class="requis" for="q-horaires">Vos horaires d'ouverture</label>
+        <span class="aide">Par site s'ils sont différents.</span>
+        <textarea id="q-horaires" required placeholder="ex. lundi-vendredi 8h-12h et 13h30-18h, samedi 9h-12h"></textarea>
+      </div>
+      <div class="q" data-question="Volume d'appels et moments de débordement">
+        <label for="q-volume">Combien d'appels par jour environ, et à quels moments ça déborde ?</label>
+        <input type="text" id="q-volume">
+      </div>
+    </fieldset>
+
+    <fieldset data-section="4. Ce qu'Emma dit au téléphone">
+      <legend>4. Ce qu'Emma dit au téléphone</legend>
+      <div class="q" data-question="Présentation d'Emma">
+        <label class="requis" for="q-presentation">Comment Emma se présente</label>
+        <input type="text" id="q-presentation" required placeholder="ex. Garage du Centre, bonjour, je suis Emma…">
+      </div>
+      <div class="q" data-question="Ton">
+        <span class="q-titre">Le ton</span>
+        <div class="choix">
+          <label><input type="radio" name="ton" value="Chaleureux et simple"> Chaleureux et simple</label>
+          <label><input type="radio" name="ton" value="Formel et professionnel"> Formel et professionnel</label>
+        </div>
+      </div>
+      <div class="q" data-question="Langues">
+        <span class="q-titre">Langues</span>
+        <div class="choix">
+          <label><input type="checkbox" value="Français" checked> Français</label>
+          <label><input type="checkbox" value="Anglais"> Anglais</label>
+          <label><input type="checkbox" value="Allemand"> Allemand</label>
+          <label><input type="checkbox" value="Italien"> Italien</label>
+        </div>
+      </div>
+      <div class="q" data-question="Questions auxquelles Emma peut répondre seule">
+        <label for="q-faq">Les questions auxquelles Emma peut répondre seule</label>
+        <span class="aide">Horaires, adresse, services, marques… Jamais de prix, de stock ni de délai.</span>
+        <textarea id="q-faq"></textarea>
+      </div>
+      <div class="q" data-question="Ce que l'entreprise ne fait pas">
+        <label for="q-limites">Ce que votre entreprise ne fait pas</label>
+        <input type="text" id="q-limites" placeholder="ex. pas de montage, pas de rendez-vous le week-end">
+      </div>
+      <div class="q" data-question="Réponse à une demande de prix ou de disponibilité">
+        <label for="q-prix">Si un client demande un prix ou une disponibilité, que doit répondre Emma ?</label>
+        <input type="text" id="q-prix" placeholder="ex. Je transmets votre demande, un conseiller vous rappelle avec le prix.">
+      </div>
+    </fieldset>
+
+    <fieldset data-section="5. Les informations à noter">
+      <legend>5. Les informations à noter à chaque appel</legend>
+      <div class="q" data-question="Informations à noter" data-obligatoire-cases>
+        <span class="q-titre requis">Cochez ce dont votre équipe a besoin</span>
+        <div class="choix">
+          <label><input type="checkbox" value="Nom"> Nom</label>
+          <label><input type="checkbox" value="Téléphone"> Téléphone</label>
+          <label><input type="checkbox" value="E-mail"> E-mail</label>
+          <label><input type="checkbox" value="Adresse"> Adresse</label>
+          <label><input type="checkbox" value="Véhicule (plaque, marque, modèle)"> Véhicule</label>
+          <label><input type="checkbox" value="Produit ou pièce demandée"> Produit ou pièce</label>
+          <label><input type="checkbox" value="Numéro de dossier ou de commande"> N° de dossier</label>
+          <label><input type="checkbox" value="Description du problème"> Description du problème</label>
+          <label><input type="checkbox" value="Niveau d'urgence"> Urgence</label>
+          <label><input type="checkbox" value="Créneau souhaité"> Créneau souhaité</label>
+          <label><input type="checkbox" value="Autre" data-autre="q-infos-autre"> Autre</label>
+        </div>
+        <input type="text" class="autre" id="q-infos-autre" data-autre-texte placeholder="Précisez" aria-label="Autre information à noter">
+      </div>
+      <div class="q" data-question="Informations indispensables">
+        <label for="q-indispensables">Lesquelles sont indispensables ?</label>
+        <span class="aide">Sans elles, la demande ne peut pas être traitée.</span>
+        <input type="text" id="q-indispensables">
+      </div>
+      <div class="q" data-question="Information qui se dit lettre par lettre (format et exemple)">
+        <label for="q-format">Une information qui se dit lettre par lettre ?</label>
+        <span class="aide">Plaque, référence, numéro de dossier : donnez le format exact et un exemple réel.</span>
+        <input type="text" id="q-format">
+      </div>
+    </fieldset>
+
+    <fieldset data-section="6. Après l'appel">
+      <legend>6. Après l'appel</legend>
+      <div class="q" data-question="Réception des fiches" data-obligatoire-cases>
+        <span class="q-titre requis">Qui reçoit les fiches, et comment ?</span>
+        <div class="choix">
+          <label><input type="checkbox" value="E-mail"> E-mail</label>
+          <label><input type="checkbox" value="SMS"> SMS</label>
+          <label><input type="checkbox" value="WhatsApp"> WhatsApp</label>
+          <label><input type="checkbox" value="Tableau Google Sheets"> Google Sheets</label>
+        </div>
+        <input type="text" class="autre" id="q-fiches-dest" placeholder="Adresses e-mail ou numéros de destination" aria-label="Destinataires des fiches" required>
+      </div>
+      <div class="q" data-question="Comment l'équipe recontacte le client">
+        <span class="q-titre">Comment votre équipe recontacte le client ?</span>
+        <div class="choix">
+          <label><input type="radio" name="recontact" value="Rappel téléphonique"> Rappel téléphonique</label>
+          <label><input type="radio" name="recontact" value="SMS"> SMS</label>
+          <label><input type="radio" name="recontact" value="WhatsApp"> WhatsApp</label>
+          <label><input type="radio" name="recontact" value="E-mail"> E-mail</label>
+        </div>
+      </div>
+      <div class="q" data-question="Contact de repli si une information bloque">
+        <label for="q-repli">Si une information bloque au téléphone, quel contact Emma peut donner au client ?</label>
+        <span class="aide">Un numéro WhatsApp ou un e-mail, un par site si besoin.</span>
+        <input type="text" id="q-repli">
+      </div>
+    </fieldset>
+
+    <fieldset data-section="7. Votre métier">
+      <legend>7. Votre métier</legend>
+      <div class="q" data-question="Vocabulaire fréquent">
+        <label for="q-vocabulaire">Les mots que vos clients emploient souvent</label>
+        <span class="aide">Produits, marques, termes techniques : ça aide Emma à bien comprendre.</span>
+        <textarea id="q-vocabulaire"></textarea>
+      </div>
+      <div class="q" data-question="Mots à plusieurs sens et question pour trancher">
+        <label for="q-ambigus">Des mots qui ont plusieurs sens dans votre métier ?</label>
+        <span class="aide">Lesquels, et quelle question poser pour savoir lequel.</span>
+        <textarea id="q-ambigus"></textarea>
+      </div>
+      <div class="q" data-question="3 appels typiques">
+        <label for="q-exemples">Décrivez 3 appels typiques</label>
+        <span class="aide">Ce que dit le client, ce qu'il faut lui répondre. Les cas difficiles sont les plus utiles.</span>
+        <textarea id="q-exemples" style="min-height:140px"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset data-section="8. Mise en service">
+      <legend>8. Mise en service</legend>
+      <div class="q" data-question="Qui valide l'enregistrement de test">
+        <label class="requis" for="q-validation">Qui valide l'enregistrement de test de votre côté ?</label>
+        <input type="text" id="q-validation" required placeholder="Nom et e-mail">
+      </div>
+      <div class="q" data-question="Date de mise en service souhaitée">
+        <label for="q-date">Date de mise en service souhaitée</label>
+        <input type="date" id="q-date">
+      </div>
+      <div class="q" data-question="Autre chose à savoir">
+        <label for="q-autre">Quelque chose d'autre à savoir ?</label>
+        <textarea id="q-autre"></textarea>
+      </div>
+      <div class="q" data-question="Accord enregistrement des appels">
+        <label class="consentement"><input type="checkbox" value="Oui" required> <span class="requis">J'accepte que les appels traités par Emma soient enregistrés, et que les appelants en soient informés en début d'appel.</span></label>
+      </div>
+    </fieldset>
+
+    <div class="envoi-zone">
+      <p class="form-erreur" id="form-erreur" role="alert"></p>
+      <button class="bouton" id="envoi" type="submit">Envoyer et lancer mon Emma</button>
+      <p class="petit">Vos réponses et documents servent uniquement à préparer votre assistante.</p>
+    </div>
+  </form>
+
+  <div class="merci" id="merci" hidden>
+    <div class="pastille"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+    <h3>Merci, c'est parti !</h3>
+    <p>Nous préparons votre Emma. Vous recevrez sous 5 jours ouvrés un enregistrement d'Emma qui répond au nom de votre entreprise, à valider avant la mise en service. Vous n'avez rien d'autre à faire d'ici là.</p>
+  </div>
+</section>
+</main>
+
+<footer>Emma, assistante téléphonique automatisée. Une question ? Répondez simplement au message qui vous a transmis cette page.</footer>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
