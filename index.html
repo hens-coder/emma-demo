@@ -232,7 +232,7 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
   <h2>Comment ça se passe</h2>
   <p class="intro">Pas de rendez-vous à caler, pas d'aller-retour : tout part du formulaire ci-dessous.</p>
   <div class="grille etapes">
-    <div class="carte"><div class="pastille"></div><h3>Vous remplissez le formulaire</h3><p>Environ 15 minutes, avec deux documents pour votre numéro de téléphone.</p></div>
+    <div class="carte"><div class="pastille"></div><h3>Vous remplissez le formulaire</h3><p>Environ 10 minutes, sans rien à préparer.</p></div>
     <div class="carte"><div class="pastille"></div><h3>Nous préparons votre Emma</h3><p>Sous 5 jours ouvrés, vous recevez un enregistrement d'Emma qui répond au nom de votre entreprise, à valider.</p></div>
     <div class="carte"><div class="pastille"></div><h3>Vous activez le renvoi</h3><p>Avec notre guide pas à pas. Emma répond dès le jour même.</p></div>
   </div>
@@ -240,24 +240,19 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
 
 <section id="lancer">
   <h2>Adapter Emma à votre entreprise</h2>
-  <p class="intro">Ce formulaire nous donne tout ce qu'il faut pour préparer votre Emma, sans vous déranger à nouveau. Si une question ne vous concerne pas, écrivez « sans objet ».</p>
+  <p class="intro">Ce formulaire nous donne tout ce qu'il faut pour préparer votre Emma. Si une question ne vous concerne pas, écrivez « sans objet ».</p>
 
   <form id="formulaire" novalidate>
     <div class="piege" aria-hidden="true"><label>Site web <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off"></label></div>
 
     <fieldset data-section="1. Votre entreprise">
       <legend>1. Votre entreprise</legend>
-      <div class="q" data-question="Nom exact de l'entreprise">
-        <label class="requis" for="q-entreprise">Nom exact de l'entreprise</label>
-        <span class="aide">Tel qu'inscrit au registre du commerce.</span>
+      <div class="q" data-question="Nom de l'entreprise">
+        <label class="requis" for="q-entreprise">Nom de l'entreprise</label>
         <input type="text" id="q-entreprise" required autocomplete="organization">
       </div>
-      <div class="q" data-question="Numéro IDE (Suisse) ou SIREN (France)">
-        <label class="requis" for="q-ide">Numéro IDE (Suisse) ou SIREN (France)</label>
-        <input type="text" id="q-ide" required placeholder="CHE-123.456.789 ou 123 456 789">
-      </div>
-      <div class="q" data-question="Adresse du siège">
-        <label class="requis" for="q-adresse">Adresse du siège</label>
+      <div class="q" data-question="Adresse de l'entreprise">
+        <label class="requis" for="q-adresse">Adresse de l'entreprise</label>
         <input type="text" id="q-adresse" required autocomplete="street-address">
       </div>
       <div class="q" data-question="Activité en une phrase">
@@ -280,30 +275,8 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
       </div>
     </fieldset>
 
-    <fieldset data-section="2. Documents">
-      <legend>2. Documents</legend>
-      <p class="legende-note">Les opérateurs exigent ces documents pour attribuer un numéro de téléphone à votre nom. PDF ou photo, 10 Mo maximum.</p>
-      <div class="q">
-        <span class="q-titre requis">Extrait du registre du commerce (Suisse) ou Kbis (France), de moins de 3 mois</span>
-        <div class="fichier">
-          <label for="q-doc-registre">Choisir un fichier</label>
-          <input type="file" id="q-doc-registre" name="doc_registre" data-nom="Extrait du registre" data-prefixe="extrait-registre" accept="application/pdf,image/*" data-requis>
-          <span class="fichier-nom">Aucun fichier choisi</span>
-        </div>
-      </div>
-      <div class="q">
-        <span class="q-titre requis">Justificatif d'adresse de l'entreprise, de moins de 3 mois</span>
-        <span class="aide">Facture d'électricité, de téléphone ou bail.</span>
-        <div class="fichier">
-          <label for="q-doc-adresse">Choisir un fichier</label>
-          <input type="file" id="q-doc-adresse" name="doc_adresse" data-nom="Justificatif d'adresse" data-prefixe="justificatif-adresse" accept="application/pdf,image/*" data-requis>
-          <span class="fichier-nom">Aucun fichier choisi</span>
-        </div>
-      </div>
-    </fieldset>
-
-    <fieldset data-section="3. Votre téléphone aujourd'hui">
-      <legend>3. Votre téléphone aujourd'hui</legend>
+    <fieldset data-section="2. Votre téléphone aujourd'hui">
+      <legend>2. Votre téléphone aujourd'hui</legend>
       <div class="q" data-question="Numéros sur lesquels les clients appellent">
         <label class="requis" for="q-numeros">Numéro(s) de téléphone sur lesquels vos clients appellent</label>
         <input type="text" id="q-numeros" required>
@@ -343,8 +316,8 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
       </div>
     </fieldset>
 
-    <fieldset data-section="4. Ce qu'Emma dit au téléphone">
-      <legend>4. Ce qu'Emma dit au téléphone</legend>
+    <fieldset data-section="3. Ce qu'Emma dit au téléphone">
+      <legend>3. Ce qu'Emma dit au téléphone</legend>
       <div class="q" data-question="Présentation d'Emma">
         <label class="requis" for="q-presentation">Comment Emma se présente</label>
         <input type="text" id="q-presentation" required placeholder="ex. Garage du Centre, bonjour, je suis Emma…">
@@ -380,8 +353,8 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
       </div>
     </fieldset>
 
-    <fieldset data-section="5. Les informations à noter">
-      <legend>5. Les informations à noter à chaque appel</legend>
+    <fieldset data-section="4. Les informations à noter">
+      <legend>4. Les informations à noter à chaque appel</legend>
       <div class="q" data-question="Informations à noter" data-obligatoire-cases>
         <span class="q-titre requis">Cochez ce dont votre équipe a besoin</span>
         <div class="choix">
@@ -411,8 +384,8 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
       </div>
     </fieldset>
 
-    <fieldset data-section="6. Après l'appel">
-      <legend>6. Après l'appel</legend>
+    <fieldset data-section="5. Après l'appel">
+      <legend>5. Après l'appel</legend>
       <div class="q" data-question="Réception des fiches" data-obligatoire-cases>
         <span class="q-titre requis">Qui reçoit les fiches, et comment ?</span>
         <div class="choix">
@@ -439,8 +412,8 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
       </div>
     </fieldset>
 
-    <fieldset data-section="7. Votre métier">
-      <legend>7. Votre métier</legend>
+    <fieldset data-section="6. Votre métier">
+      <legend>6. Votre métier</legend>
       <div class="q" data-question="Vocabulaire fréquent">
         <label for="q-vocabulaire">Les mots que vos clients emploient souvent</label>
         <span class="aide">Produits, marques, termes techniques : ça aide Emma à bien comprendre.</span>
@@ -458,8 +431,8 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
       </div>
     </fieldset>
 
-    <fieldset data-section="8. Mise en service">
-      <legend>8. Mise en service</legend>
+    <fieldset data-section="7. Mise en service">
+      <legend>7. Mise en service</legend>
       <div class="q" data-question="Qui valide l'enregistrement de test">
         <label class="requis" for="q-validation">Qui valide l'enregistrement de test de votre côté ?</label>
         <input type="text" id="q-validation" required placeholder="Nom et e-mail">
