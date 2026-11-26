@@ -49,7 +49,10 @@ header { padding: 22px 0; display: flex; align-items: center; gap: 10px; }
 .marque span { font-weight: 500; color: var(--doux); font-size: 14px; margin-left: 6px; }
 
 /* Héros */
-.heros { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 28px 0 56px; }
+.heros { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-areas: "texte appel" "pistes appel"; column-gap: 40px; row-gap: 0; align-items: center; padding: 28px 0 56px; }
+.heros-texte { grid-area: texte; align-self: end; }
+.heros-pistes { grid-area: pistes; align-self: start; }
+.heros .appel { grid-area: appel; }
 h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.08; letter-spacing: -.025em; color: var(--encre); margin: 0 0 18px; font-weight: 700; }
 .chapo { font-size: 18px; color: var(--doux); margin: 0 0 22px; max-width: 520px; }
 .chapo strong { color: var(--texte); font-weight: 600; }
@@ -147,7 +150,8 @@ input:disabled { opacity: .5; }
 footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--pale); font-size: 13.5px; }
 
 @media (max-width: 860px) {
-  .heros { grid-template-columns: 1fr; gap: 28px; padding-top: 8px; }
+  .heros { grid-template-columns: 1fr; grid-template-areas: "texte" "appel" "pistes"; row-gap: 24px; padding-top: 8px; }
+  .chapo { margin-bottom: 0; }
   .grille { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
@@ -170,9 +174,11 @@ footer { border-top: 1px solid var(--ligne); padding: 28px 0 40px; color: var(--
 
 <main>
 <div class="heros">
-  <div>
+  <div class="heros-texte">
     <h1>Plus aucun appel ne sonne dans le vide.</h1>
     <p class="chapo">Emma décroche quand votre équipe ne peut pas, prend la demande sans rien oublier et vous l'envoie aussitôt. <strong>Essayez-la maintenant</strong> : elle joue l'assistante d'un garage, vous jouez le client.</p>
+  </div>
+  <div class="heros-pistes">
     <p class="pistes-titre">Idées pour l'essai</p>
     <ul class="pistes">
       <li>« Je voudrais un rendez-vous pour une révision »</li>
